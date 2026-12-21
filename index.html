@@ -1,0 +1,295 @@
+<!DOCTYPE html>
+<html lang="ms">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sijil Penghargaan Peserta</title>
+<meta name="description" content="Dapatkan sijil penghargaan Bengkel Kemahiran Pembuatan Kasut dan Aksesori bagi Pemerkasaan Ekonomi Komuniti.">
+<style>
+  @font-face { font-family: "Cinzel"; src: url("fonts/Cinzel.woff2") format("woff2"); font-weight: 400 900; }
+  @font-face { font-family: "Cormorant"; src: url("fonts/Cormorant.woff2") format("woff2"); font-weight: 300 700; }
+  @font-face { font-family: "Cormorant"; src: url("fonts/CormorantItalic.woff2") format("woff2"); font-weight: 300 700; font-style: italic; }
+
+  :root {
+    --kulit: #5b3a21; --kulit-gelap: #3e2614; --krim: #f7f0e2;
+    --emas: #b8893d; --emas-muda: #dcbf86; --teks: #3b2a1c;
+  }
+  * { box-sizing: border-box; min-width: 0; }
+  html { background: var(--kulit-gelap); }
+  body {
+    margin: 0; min-height: 100vh; color: var(--teks);
+    font: 17px/1.5 "Cormorant", Georgia, serif;
+    background:
+      radial-gradient(ellipse at 20% 0%, rgba(160,110,60,.35), transparent 55%),
+      linear-gradient(160deg, #6b4428, var(--kulit) 45%, var(--kulit-gelap));
+    background-attachment: fixed;
+  }
+  main { max-width: 860px; margin: 0 auto; padding: 28px 16px 48px; }
+
+  header { text-align: center; color: var(--krim); margin-bottom: 22px; }
+  header .label { font-family: "Cinzel"; font-size: 13px; letter-spacing: 2px; color: var(--emas-muda); }
+  header h1 { font-family: "Cinzel"; font-weight: 700; font-size: clamp(26px, 6vw, 40px); line-height: 1.1; margin: 8px 0 10px; }
+  header p { margin: 0 auto; max-width: 560px; font-size: 18px; color: #efe2c8; }
+
+  .kad {
+    background: var(--krim); border-radius: 10px; padding: 24px 20px;
+    outline: 2px dashed var(--emas-muda); outline-offset: -9px;
+    box-shadow: 0 10px 30px rgba(0,0,0,.35);
+  }
+  form { display: grid; gap: 10px; max-width: 420px; margin: 0 auto; text-align: center; }
+  label { font-family: "Cinzel"; font-weight: 700; font-size: 15px; color: var(--kulit); }
+  input {
+    font: 600 22px/1 "Cinzel", serif; letter-spacing: 2px; text-align: center;
+    padding: 14px 12px; border: 2px solid var(--emas); border-radius: 8px; background: #fffaf0; color: var(--kulit-gelap);
+  }
+  input:focus { outline: 3px solid var(--emas-muda); outline-offset: 1px; }
+  .nota { font-size: 15px; color: #6b5440; margin: 0; }
+  button {
+    font: 700 15px/1 "Cinzel", serif; letter-spacing: 1px; cursor: pointer;
+    min-height: 48px; padding: 0 20px; border-radius: 8px; border: 2px solid var(--kulit);
+    background: var(--kulit); color: var(--krim);
+  }
+  button:hover { background: var(--kulit-gelap); }
+  button:focus-visible { outline: 3px solid var(--emas); outline-offset: 2px; }
+  button.kedua { background: transparent; color: var(--kulit); }
+  button.kedua:hover { background: #efe3cc; }
+  button:disabled { opacity: .6; cursor: wait; }
+  #status { min-height: 1.5em; font-size: 16px; margin: 4px 0 0; }
+  #status.ralat { color: #a3261b; font-weight: 600; }
+
+  #hasil[hidden], form[hidden] { display: none; }
+  #hasil h2 { font-family: "Cinzel"; font-size: 20px; color: var(--kulit); text-align: center; margin: 0 0 4px; }
+  #hasil .salam { text-align: center; margin: 0 0 16px; }
+  #pratonton { display: block; width: 100%; height: auto; border-radius: 4px; box-shadow: 0 4px 14px rgba(0,0,0,.25); }
+  .butang { display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; margin: 18px 0 8px; }
+  details { margin-top: 14px; font-size: 16px; }
+  summary { cursor: pointer; font-weight: 700; color: var(--kulit); }
+  details ol { margin: 8px 0 0; padding-left: 22px; }
+
+  footer { text-align: center; color: #d9c6a4; font-size: 14px; margin-top: 22px; }
+
+  /* ---------- SIJIL (dilukis di luar skrin, kemudian ditukar ke gambar) ---------- */
+  #pentas { position: absolute; left: -10000px; top: 0; }
+  .sijil {
+    position: relative; width: 1123px; height: 794px; overflow: hidden; font-family: "Cormorant", serif; color: var(--teks);
+    background: linear-gradient(135deg, #6b4428, var(--kulit) 45%, var(--kulit-gelap));
+  }
+  .sijil .jahitan { position: absolute; left: 19px; top: 19px; right: 19px; bottom: 19px; border: 4px dashed var(--emas-muda); border-radius: 11px; }
+  .sijil .panel {
+    position: absolute; left: 38px; top: 38px; right: 38px; bottom: 38px; border-radius: 8px;
+    background: linear-gradient(180deg, #f3e9d6 0%, #fbf7ee 45%, #f3e9d6 100%);
+    border: 2px solid var(--emas);
+  }
+  .sijil .panel-dalam { position: absolute; left: 47px; top: 47px; right: 47px; bottom: 47px; border: 1px solid var(--emas-muda); }
+  .sijil .sudut { position: absolute; width: 83px; height: 83px; }
+  .sijil .tl { top: 51px; left: 51px; } .sijil .tr { top: 51px; right: 51px; }
+  .sijil .bl { bottom: 51px; left: 51px; } .sijil .br { bottom: 51px; right: 51px; }
+  .sijil .isi { position: absolute; left: 38px; right: 38px; top: 38px; padding: 50px 110px 0; text-align: center; }
+  .sijil .logo-baris { display: flex; gap: 52px; align-items: center; justify-content: center; height: 83px; }
+  .sijil .logo { height: 83px; min-width: 83px; display: flex; align-items: center; justify-content: center; }
+  .sijil .logo img { max-height: 83px; max-width: 190px; }
+  .sijil .logo.kosong { width: 83px; border: 1.5px dashed var(--emas); border-radius: 50%; font-family: "Cinzel"; font-size: 9px; color: var(--emas); line-height: 1.3; }
+  .sijil .pemisah { width: 1px; height: 57px; background: var(--emas-muda); }
+  .sijil h3 { margin: 22px 0 0; font-family: "Cinzel"; font-weight: 700; font-size: 45px; letter-spacing: 8px; color: var(--kulit); line-height: 1.15; }
+  .sijil .hiasan { display: flex; align-items: center; justify-content: center; gap: 11px; margin: 6px 0 15px; }
+  .sijil .hiasan .g { width: 160px; height: 1.5px; background: linear-gradient(90deg, rgba(184,137,61,0), var(--emas)); }
+  .sijil .hiasan .g.k { background: linear-gradient(270deg, rgba(184,137,61,0), var(--emas)); }
+  .sijil .kecil { font-style: italic; font-size: 20px; color: #5c4632; line-height: 1.3; }
+  .sijil .nama { margin-top: 8px; font-family: "Cinzel"; font-weight: 700; font-size: 29px; letter-spacing: 2px; color: var(--kulit-gelap); white-space: nowrap; line-height: 1.25; }
+  .sijil .garis-nama { width: 570px; height: 1.5px; margin: 7px auto 6px; background: linear-gradient(90deg, rgba(184,137,61,0), var(--emas) 20%, var(--emas) 80%, rgba(184,137,61,0)); }
+  .sijil .nokp { font-family: "Cinzel"; font-size: 14px; letter-spacing: 2px; color: #6b5440; }
+  .sijil .menyertai { margin-top: 15px; }
+  .sijil .program { margin: 5px auto 0; font-weight: 700; font-size: 27px; line-height: 1.15; color: var(--kulit); }
+  .sijil .butiran { margin-top: 11px; font-size: 19px; line-height: 1.35; color: #4a3727; }
+  .sijil .butiran b { font-weight: 700; }
+  .sijil .tt { position: absolute; bottom: 53px; left: 50%; margin-left: -190px; width: 380px; text-align: center; }
+  .sijil .tt .garis { height: 1.3px; background: var(--teks); margin-bottom: 7px; }
+  .sijil .tt .penama { white-space: nowrap; font-family: "Cinzel"; font-weight: 700; font-size: 14px; letter-spacing: .6px; color: var(--kulit-gelap); }
+  .sijil .tt .jawatan { font-size: 16px; font-style: italic; color: #5c4632; }
+  .sijil .meterai { position: absolute; bottom: 64px; right: 151px; width: 113px; height: 113px; }
+  .sijil .meterai img { width: 113px; height: 113px; display: block; }
+  .sijil .meterai span { position: absolute; left: 0; right: 0; text-align: center; font-family: "Cinzel"; font-weight: 700; color: #5b3a21; line-height: 1; }
+  .sijil .m1 { top: 41px; font-size: 9.5px; } .sijil .m2 { top: 54px; font-size: 13px; }
+  .sijil .siri { position: absolute; bottom: 66px; left: 151px; font-family: "Cinzel"; font-size: 10px; letter-spacing: 1.3px; color: #8a7055; }
+
+  /* ---------- CETAK ---------- */
+  #cetak { display: none; }
+  @page { size: A4 landscape; margin: 0; }
+  @media print {
+    body { background: none; }
+    main, #pentas { display: none !important; }
+    #cetak { display: block; }
+    #cetak img { width: 297mm; height: 210mm; display: block; }
+  }
+  @media (prefers-reduced-motion: no-preference) { button { transition: background .15s; } }
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <div class="label">YAPEIM Sarawak · Hanicomb Handmade</div>
+    <h1>Sijil Penghargaan Peserta</h1>
+    <p>Bengkel Kemahiran Pembuatan Kasut dan Aksesori bagi Pemerkasaan Ekonomi Komuniti<br>16 – 18 Disember 2026 · Kuching</p>
+  </header>
+
+  <section class="kad" id="carian">
+    <form id="borang" autocomplete="off">
+      <label for="kp">No. Kad Pengenalan</label>
+      <input id="kp" name="kp" inputmode="numeric" placeholder="000000-00-0000" maxlength="14" aria-describedby="status">
+      <p class="nota">Taip No. K/P anda (12 digit) untuk mendapatkan sijil.</p>
+      <button type="submit" id="cari">Dapatkan Sijil</button>
+      <p id="status" role="status"></p>
+    </form>
+
+    <div id="hasil" hidden>
+      <h2>Tahniah!</h2>
+      <p class="salam" id="salam"></p>
+      <img id="pratonton" alt="Sijil penghargaan anda">
+      <div class="butang">
+        <button type="button" id="muat">Muat Turun PDF</button>
+        <button type="button" id="cetakBtn" class="kedua">Cetak</button>
+        <button type="button" id="semula" class="kedua">Cari Semula</button>
+      </div>
+      <details>
+        <summary>Panduan mencetak</summary>
+        <ol>
+          <li>Kertas <b>A4</b>, susunan <b>Landskap (Landscape)</b>.</li>
+          <li>Saiz <b>100% / Actual size</b>, bukan "Fit to page".</li>
+          <li>Hidupkan <b>Background graphics</b> jika ada pilihan itu.</li>
+          <li>Guna telefon? Tekan <b>Muat Turun PDF</b>, kemudian cetak PDF itu di rumah atau di kedai cetak.</li>
+        </ol>
+      </details>
+    </div>
+  </section>
+
+  <footer>Masalah mendapatkan sijil? Sila hubungi penganjur.</footer>
+</main>
+
+<div id="cetak"><img id="imgCetak" alt=""></div>
+
+<!-- Sijil asal (saiz A4 landskap, 1123 × 794 px) -->
+<div id="pentas" aria-hidden="true">
+  <div class="sijil" id="sijil">
+    <div class="jahitan"></div>
+    <div class="panel"></div>
+    <div class="panel-dalam"></div>
+    <img class="sudut tl" alt="" src="data:image/svg+xml;charset=utf-8,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20width%3D%22200%22%20height%3D%22200%22%20viewBox%3D%220%200%20100%20100%22%20fill%3D%22none%22%20stroke%3D%22%23b8893d%22%3E%3Cg%20transform%3D%22%22%3E%3Cpath%20d%3D%22M4%2096%20V4%20H96%22%20stroke-width%3D%222.2%22/%3E%3Cpath%20d%3D%22M12%2096%20V12%20H96%22%20stroke-width%3D%221%22%20stroke-dasharray%3D%224%203%22/%3E%3Cpath%20d%3D%22M4%2040%20Q22%2022%2040%204%22%20stroke-width%3D%221.4%22/%3E%3Ccircle%20cx%3D%2220%22%20cy%3D%2220%22%20r%3D%224.5%22%20fill%3D%22%23b8893d%22%20stroke%3D%22none%22/%3E%3C/g%3E%3C/svg%3E">
+    <img class="sudut tr" alt="" src="data:image/svg+xml;charset=utf-8,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20width%3D%22200%22%20height%3D%22200%22%20viewBox%3D%220%200%20100%20100%22%20fill%3D%22none%22%20stroke%3D%22%23b8893d%22%3E%3Cg%20transform%3D%22translate%28100%200%29%20scale%28-1%201%29%22%3E%3Cpath%20d%3D%22M4%2096%20V4%20H96%22%20stroke-width%3D%222.2%22/%3E%3Cpath%20d%3D%22M12%2096%20V12%20H96%22%20stroke-width%3D%221%22%20stroke-dasharray%3D%224%203%22/%3E%3Cpath%20d%3D%22M4%2040%20Q22%2022%2040%204%22%20stroke-width%3D%221.4%22/%3E%3Ccircle%20cx%3D%2220%22%20cy%3D%2220%22%20r%3D%224.5%22%20fill%3D%22%23b8893d%22%20stroke%3D%22none%22/%3E%3C/g%3E%3C/svg%3E">
+    <img class="sudut bl" alt="" src="data:image/svg+xml;charset=utf-8,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20width%3D%22200%22%20height%3D%22200%22%20viewBox%3D%220%200%20100%20100%22%20fill%3D%22none%22%20stroke%3D%22%23b8893d%22%3E%3Cg%20transform%3D%22translate%280%20100%29%20scale%281%20-1%29%22%3E%3Cpath%20d%3D%22M4%2096%20V4%20H96%22%20stroke-width%3D%222.2%22/%3E%3Cpath%20d%3D%22M12%2096%20V12%20H96%22%20stroke-width%3D%221%22%20stroke-dasharray%3D%224%203%22/%3E%3Cpath%20d%3D%22M4%2040%20Q22%2022%2040%204%22%20stroke-width%3D%221.4%22/%3E%3Ccircle%20cx%3D%2220%22%20cy%3D%2220%22%20r%3D%224.5%22%20fill%3D%22%23b8893d%22%20stroke%3D%22none%22/%3E%3C/g%3E%3C/svg%3E">
+    <img class="sudut br" alt="" src="data:image/svg+xml;charset=utf-8,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20width%3D%22200%22%20height%3D%22200%22%20viewBox%3D%220%200%20100%20100%22%20fill%3D%22none%22%20stroke%3D%22%23b8893d%22%3E%3Cg%20transform%3D%22translate%28100%20100%29%20scale%28-1%20-1%29%22%3E%3Cpath%20d%3D%22M4%2096%20V4%20H96%22%20stroke-width%3D%222.2%22/%3E%3Cpath%20d%3D%22M12%2096%20V12%20H96%22%20stroke-width%3D%221%22%20stroke-dasharray%3D%224%203%22/%3E%3Cpath%20d%3D%22M4%2040%20Q22%2022%2040%204%22%20stroke-width%3D%221.4%22/%3E%3Ccircle%20cx%3D%2220%22%20cy%3D%2220%22%20r%3D%224.5%22%20fill%3D%22%23b8893d%22%20stroke%3D%22none%22/%3E%3C/g%3E%3C/svg%3E">
+
+    <div class="isi">
+      <div class="logo-baris">
+        <div class="logo kosong" id="logo1">LOGO<br>YAPEIM</div>
+        <div class="pemisah"></div>
+        <div class="logo kosong" id="logo2">LOGO<br>RAKAN</div>
+      </div>
+      <h3>SIJIL PENGHARGAAN</h3>
+      <div class="hiasan">
+        <div class="g"></div>
+        <svg width="166" height="34" viewBox="0 0 170 35" fill="none">
+          <path d="M8 22 C30 4, 48 34, 70 17 S110 3, 125 17" stroke="#b8893d" stroke-width="1.6" stroke-dasharray="5 3.5"/>
+          <path d="M118 21 L166 12 L120 15 Z" fill="#5b3a21"/>
+          <ellipse cx="156" cy="13.5" rx="4" ry="1.3" transform="rotate(-10 156 13.5)" fill="#f7f0e2"/>
+        </svg>
+        <div class="g k"></div>
+      </div>
+      <div class="kecil">Dengan ini disahkan bahawa</div>
+      <div class="nama" id="cNama"></div>
+      <div class="garis-nama"></div>
+      <div class="nokp" id="cKp"></div>
+      <div class="kecil menyertai">telah menyertai</div>
+      <div class="program">Bengkel Kemahiran Pembuatan Kasut dan Aksesori<br>bagi Pemerkasaan Ekonomi Komuniti</div>
+      <div class="butiran">yang diadakan pada <b>16 hingga 18 Disember 2026</b><br>bertempat di <b>Bengkel Hanicomb Handmade, Kuching, Sarawak</b>.</div>
+    </div>
+
+    <div class="siri" id="cSiri"></div>
+    <div class="tt">
+      <div style="height:57px"></div>
+      <div class="garis"></div>
+      <div class="penama">ZAMIDA KHADIJAH BINTI ABDUL WAHED</div>
+      <div class="jawatan">Pengasas, Hanicomb Handmade</div>
+    </div>
+    <div class="meterai"><img alt="" src="data:image/svg+xml;charset=utf-8,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20width%3D%22300%22%20height%3D%22300%22%20viewBox%3D%220%200%20100%20100%22%3E%3Cdefs%3E%3CradialGradient%20id%3D%22mg%22%20cx%3D%2240%25%22%20cy%3D%2235%25%22%20r%3D%2270%25%22%3E%3Cstop%20offset%3D%220%22%20stop-color%3D%22%23f1d79a%22/%3E%3Cstop%20offset%3D%22.6%22%20stop-color%3D%22%23c39548%22/%3E%3Cstop%20offset%3D%221%22%20stop-color%3D%22%238e6528%22/%3E%3C/radialGradient%3E%3C/defs%3E%3Cpath%20fill%3D%22url%28%23mg%29%22%20d%3D%22M50%202%20L56%2010%20L66%205%20L69%2015%20L80%2014%20L79%2025%20L90%2028%20L85%2038%20L94%2045%20L86%2052%20L92%2061%20L82%2065%20L84%2076%20L73%2076%20L70%2087%20L60%2083%20L54%2092%20L47%2084%20L38%2090%20L34%2080%20L23%2082%20L23%2071%20L12%2069%20L16%2059%20L7%2053%20L15%2046%20L8%2037%20L18%2033%20L16%2022%20L27%2022%20L29%2011%20L39%2014%20Z%22/%3E%3Ccircle%20cx%3D%2250%22%20cy%3D%2248%22%20r%3D%2230%22%20fill%3D%22none%22%20stroke%3D%22%237a5420%22%20stroke-width%3D%221%22%20stroke-dasharray%3D%223%202%22/%3E%3Ccircle%20cx%3D%2250%22%20cy%3D%2248%22%20r%3D%2225%22%20fill%3D%22none%22%20stroke%3D%22%23fff2cf%22%20stroke-width%3D%22.8%22%20opacity%3D%22.7%22/%3E%3C/svg%3E"><span class="m1">BENGKEL</span><span class="m2">2026</span></div>
+  </div>
+</div>
+
+<script src="lib/html2canvas.min.js"></script>
+<script src="lib/jspdf.umd.min.js"></script>
+<script>
+{
+  // Logo: letak fail di folder logo/ dan isi nama fail di sini (kosong = ruang contoh)
+  const LOGO = { logo1: "logo/yapeim.png", logo2: "logo/hanicomb.png" };
+
+  const $ = id => document.getElementById(id);
+  const dec = new TextEncoder();
+  const dariB64 = s => Uint8Array.from(atob(s), c => c.charCodeAt(0));
+  const hex = buf => [...new Uint8Array(buf)].map(b => b.toString(16).padStart(2, "0")).join("");
+  let data = null, peserta = null, jpeg = null;
+
+  for (const [id, src] of Object.entries(LOGO)) if (src) { const el = $(id); el.className = "logo"; el.innerHTML = ""; const im = new Image(); im.src = src; el.append(im); }
+
+  fetch("data.json").then(r => r.json()).then(d => data = d).catch(() => setStatus("Data sijil tidak dapat dimuatkan. Sila muat semula halaman.", true));
+
+  // format 000000-00-0000 semasa menaip
+  $("kp").addEventListener("input", e => {
+    const d = e.target.value.replace(/\D/g, "").slice(0, 12);
+    e.target.value = [d.slice(0, 6), d.slice(6, 8), d.slice(8)].filter(Boolean).join("-");
+  });
+
+  function setStatus(t, ralat) { $("status").textContent = t; $("status").className = ralat ? "ralat" : ""; }
+
+  async function cari(kp) {
+    const bahan = await crypto.subtle.importKey("raw", dec.encode(kp), "PBKDF2", false, ["deriveBits"]);
+    const bits = new Uint8Array(await crypto.subtle.deriveBits({ name: "PBKDF2", hash: "SHA-256", salt: dariB64(data.garam), iterations: data.iter }, bahan, 512));
+    const id = hex(await crypto.subtle.digest("SHA-256", bits.slice(32))).slice(0, 24);
+    const r = data.rekod.find(x => x.id === id);
+    if (!r) return null;
+    const key = await crypto.subtle.importKey("raw", bits.slice(0, 32), "AES-GCM", false, ["decrypt"]);
+    const isi = await crypto.subtle.decrypt({ name: "AES-GCM", iv: dariB64(r.iv) }, key, dariB64(r.ct));
+    return JSON.parse(new TextDecoder().decode(isi));
+  }
+
+  async function lukis(p) {
+    $("cNama").textContent = p.n;
+    $("cKp").textContent = "No. K/P: " + p.k;
+    $("cSiri").textContent = "No. Siri: " + p.s;
+    const n = $("cNama"); let s = 29; n.style.fontSize = s + "px";
+    while (n.scrollWidth > 880 && s > 16) { s -= 1; n.style.fontSize = s + "px"; }
+    await document.fonts.ready;
+    const kanvas = await html2canvas($("sijil"), { scale: 3, backgroundColor: null, logging: false });
+    return kanvas.toDataURL("image/jpeg", 0.93);
+  }
+
+  $("borang").addEventListener("submit", async e => {
+    e.preventDefault();
+    const kp = $("kp").value.replace(/\D/g, "");
+    if (kp.length !== 12) return setStatus("No. K/P mesti 12 digit.", true);
+    if (!data) return setStatus("Data sijil belum siap dimuatkan. Cuba sebentar lagi.", true);
+    $("cari").disabled = true; setStatus("Sedang mencari sijil anda…");
+    try {
+      peserta = await cari(kp);
+      if (!peserta) { setStatus("No. K/P tidak dijumpai dalam senarai peserta. Sila semak semula.", true); return; }
+      setStatus("Sedang menyediakan sijil…");
+      jpeg = await lukis(peserta);
+      $("pratonton").src = jpeg; $("imgCetak").src = jpeg;
+      $("salam").textContent = "Sijil untuk " + peserta.n + " sudah sedia.";
+      $("borang").hidden = true; $("hasil").hidden = false; setStatus("");
+    } catch (err) {
+      setStatus("Maaf, berlaku masalah. Sila cuba lagi atau guna pelayar lain (Chrome/Safari).", true);
+    } finally { $("cari").disabled = false; }
+  });
+
+  $("muat").addEventListener("click", () => {
+    const pdf = new jspdf.jsPDF({ orientation: "landscape", unit: "mm", format: "a4" });
+    pdf.addImage(jpeg, "JPEG", 0, 0, 297, 210);
+    pdf.save("Sijil_" + peserta.n.replace(/[^A-Z0-9]+/gi, "_") + ".pdf");
+  });
+  $("cetakBtn").addEventListener("click", () => window.print());
+  $("semula").addEventListener("click", () => {
+    $("hasil").hidden = true; $("borang").hidden = false; $("kp").value = ""; $("kp").focus();
+  });
+}
+</script>
+</body>
+</html>
