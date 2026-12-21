@@ -231,7 +231,7 @@
 
   for (const [id, src] of Object.entries(LOGO)) if (src) { const el = $(id); el.className = "logo"; el.innerHTML = ""; const im = new Image(); im.src = src; el.append(im); }
 
-  fetch("data.json").then(r => r.json()).then(d => data = d).catch(() => setStatus("Data sijil tidak dapat dimuatkan. Sila muat semula halaman.", true));
+  fetch("data.json?v=" + Date.now(), { cache: "no-store" }).then(r => r.json()).then(d => data = d).catch(() => setStatus("Data sijil tidak dapat dimuatkan. Sila muat semula halaman.", true));
 
   // format 000000-00-0000 semasa menaip
   $("kp").addEventListener("input", e => {
